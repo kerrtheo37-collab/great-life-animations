@@ -1,164 +1,68 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Great Life Animations: City Drive</title>
-  <style>
-    :root { color-scheme: dark; --ink:#eaf8f1; --green:#4ad39a; --panel:#122923; }
-    * { box-sizing:border-box; }
-    body { margin:0; min-height:100vh; background:#0b1715; color:var(--ink); font-family:Arial,Helvetica,sans-serif; }
-    header { padding:16px 22px; display:flex; justify-content:space-between; align-items:center; gap:14px; background:#10231e; border-bottom:1px solid #25453a; }
-    header strong { font-size:1.1rem; } header span { color:#b6d4c6; font-size:.9rem; }
-    main { max-width:1100px; margin:0 auto; padding:18px; }
-    .top { display:flex; justify-content:space-between; align-items:end; gap:14px; margin-bottom:12px; }
-    h1 { font-size:clamp(1.5rem,4vw,2.2rem); margin:0; } .help { color:#b6d4c6; margin:5px 0 0; }
-    .counter { background:#18362c; padding:11px 15px; border-radius:12px; white-space:nowrap; font-weight:bold; }
-    .stats { display:flex; gap:8px; flex-wrap:wrap; }
-    .gamebox { position:relative; border:2px solid #315c4b; border-radius:16px; overflow:hidden; background:#73865d; box-shadow:0 16px 50px #0008; }
-    canvas { display:block; width:100%; height:auto; aspect-ratio: 16 / 9; }
-    .hint { position:absolute; left:12px; bottom:12px; padding:9px 12px; border-radius:10px; background:#10231edc; color:#effff5; font-size:.88rem; pointer-events:none; }
-    .garage { margin-top:15px; background:var(--panel); border:1px solid #25453a; padding:14px; border-radius:14px; }
-    .garage h2 { font-size:1rem; margin:0 0 10px; } .cars { display:flex; flex-wrap:wrap; gap:8px; }
-    button { font:inherit; cursor:pointer; border:1px solid #456a5a; border-radius:9px; background:#1b382e; color:var(--ink); padding:9px 12px; }
-    button:hover { background:#285342; } button.active { background:var(--green); color:#092017; border-color:var(--green); font-weight:bold; }
-    .status { color:#b6d4c6; margin:10px 0 0; min-height:1.3em; }
-    .mobile { display:none; margin-top:12px; justify-content:center; gap:9px; }
-    .mobile button { width:54px; height:48px; font-size:1.2rem; touch-action:none; }
-    @media (max-width:650px) { header { align-items:flex-start; flex-direction:column; } main { padding:12px; } .top { align-items:flex-start; flex-direction:column; } .mobile { display:flex; flex-wrap:wrap; } .hint { font-size:.72rem; } }
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Great Life Animations — 3D City Drive</title>
+<style>
+:root{color-scheme:dark;--ink:#ecfff5;--muted:#b8d4c6;--green:#55d99b;--panel:#11251f}*{box-sizing:border-box}body{margin:0;background:#091512;color:var(--ink);font:16px Arial,sans-serif}header{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:#10251e;border-bottom:1px solid #294d3b;gap:14px}header strong{font-size:1.08rem}header span{color:var(--muted);font-size:.9rem}main{max-width:1120px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:end;gap:14px;margin:0 0 12px}h1{font-size:clamp(1.5rem,4vw,2.2rem);margin:0}.help{color:var(--muted);margin:5px 0 0}.stats{display:flex;gap:8px;flex-wrap:wrap}.pill{background:#18372c;border:1px solid #315541;padding:9px 12px;border-radius:10px;font-weight:bold;white-space:nowrap}.gamebox{position:relative;overflow:hidden;border:2px solid #315c48;border-radius:16px;background:#8bc9ed;box-shadow:0 18px 48px #0008}canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}.hint{position:absolute;left:12px;bottom:12px;padding:9px 12px;border-radius:9px;background:#10231ede;color:#f2fff7;font-size:.85rem;pointer-events:none}.garage{margin-top:14px;background:var(--panel);border:1px solid #254738;padding:14px;border-radius:14px}.garage h2{font-size:1rem;margin:0 0 10px}.cars{display:flex;gap:8px;flex-wrap:wrap}button{font:inherit;cursor:pointer;color:var(--ink);background:#1a382b;border:1px solid #42664f;border-radius:9px;padding:9px 12px}button:hover{background:#2c5940}button.active{color:#092017;background:var(--green);border-color:var(--green);font-weight:bold}.status{color:var(--muted);margin:10px 0 0;min-height:1.3em}.mobile{display:none;margin:12px auto 0;justify-content:center;gap:8px;flex-wrap:wrap}.mobile button{width:54px;height:48px;font-size:1.2rem;touch-action:none}@media(max-width:700px){header{align-items:flex-start;flex-direction:column}main{padding:12px}.top{align-items:flex-start;flex-direction:column}.mobile{display:flex}.hint{font-size:.7rem}}
+</style>
 </head>
 <body>
-  <header><strong>🌿 Great Life Animations</strong><span>City Drive · a little open-city driving game</span></header>
-  <main>
-    <div class="top">
-      <div><h1>Explore the big city</h1><p class="help">Collect cars to deposit money, visit the bank to withdraw it, then buy a home.</p></div>
-      <div class="stats"><div class="counter" id="counter">Cars collected: 1</div><div class="counter" id="wallet">Cash: $1,000</div><div class="counter" id="homeState">Home: None</div></div>
-    </div>
-    <div class="gamebox">
-      <canvas id="game" width="960" height="540" aria-label="Top-down city driving game"></canvas>
-      <div class="hint">Drive: WASD or arrows · Collect cars: drive close · Bank and houses: press E</div>
-    </div>
-    <div class="mobile" aria-label="Touch driving controls">
-      <button data-key="ArrowLeft" aria-label="Turn left">◀</button><button data-key="ArrowUp" aria-label="Drive forward">▲</button><button data-key="ArrowDown" aria-label="Drive backward">▼</button><button data-key="ArrowRight" aria-label="Turn right">▶</button>
-    </div>
-    <section class="garage"><h2>Your garage</h2><div class="cars" id="cars"></div><p class="status" id="status">Your starter car is ready. Go find another one!</p></section>
-  </main>
+<header><strong>🌿 Great Life Animations</strong><span>3D City Drive · collect cars, earn cash, find a home</span></header>
+<main>
+  <div class="top"><div><h1>Drive around the city</h1><p class="help">A 3D city to explore. Collect cars, bank the money, and buy a place to live.</p></div><div class="stats"><span class="pill" id="carCount">Cars: 1</span><span class="pill" id="wallet">Cash: $0 · Bank: $0</span><span class="pill" id="homeState">Home: None</span></div></div>
+  <div class="gamebox"><canvas id="game" width="960" height="540" aria-label="Three-dimensional city driving game"></canvas><div class="hint">WASD / arrows: drive and steer · E: use bank or house · Drive close to glowing cars to collect</div></div>
+  <div class="mobile"><button data-key="a">◀</button><button data-key="w">▲</button><button data-key="s">▼</button><button data-key="d">▶</button></div>
+  <section class="garage"><h2>Your garage</h2><div class="cars" id="cars"></div><p class="status" id="status">Find one of the glowing cars to put $1,000 in your bank.</p></section>
+</main>
 <script>
-(() => {
-  const canvas = document.getElementById('game');
-  const ctx = canvas.getContext('2d');
-  const counter = document.getElementById('counter');
-  const wallet = document.getElementById('wallet');
-  const homeState = document.getElementById('homeState');
-  const carsBox = document.getElementById('cars');
-  const status = document.getElementById('status');
-  const W = 2400, H = 1800;
-  const roadXs = [150, 470, 790, 1110, 1430, 1750, 2070, 2350];
-  const roadYs = [150, 430, 710, 990, 1270, 1550, 1750];
-  const cars = [
-    { name:'Green starter', color:'#38bd83', speed:2.8 },
-    { name:'Sunshine coupe', color:'#ffd35c', speed:3.1 },
-    { name:'Sky blue', color:'#58a9ee', speed:3.3 },
-    { name:'Cherry red', color:'#f16868', speed:3.5 },
-    { name:'Purple comet', color:'#b785ed', speed:3.8 }
-  ];
-  const player = { x:170, y:150, angle:0, velocity:0 };
-  let unlocked = [0], selected = 0;
-  let money = 0, bankBalance = 0, currentHome = null, interactQueued = false;
-  const bank = {x:1110,y:150};
-  const houses = [
-    {x:250,y:150,name:'Maple Cottage',price:650,color:'#f2d7a0',owned:false},
-    {x:890,y:430,name:'Riverside Home',price:1250,color:'#b9d9c4',owned:false},
-    {x:1750,y:1270,name:'Hilltop House',price:1950,color:'#d9b7a5',owned:false}
-  ];
-  const pickups = [
-    {x:790,y:430,id:1},{x:1430,y:710,id:2},{x:1750,y:990,id:3},{x:2070,y:1550,id:4}
-  ];
-  const buildings = [];
-  for (let xi=0; xi<roadXs.length-1; xi++) for (let yi=0; yi<roadYs.length-1; yi++) {
-    const left=roadXs[xi]+74, right=roadXs[xi+1]-74, top=roadYs[yi]+74, bottom=roadYs[yi+1]-74;
-    const bw=right-left, bh=bottom-top;
-    buildings.push({x:left+10,y:top+10,w:bw*.48-15,h:bh*.45-15,c:'#d5b995'});
-    buildings.push({x:left+bw*.52,y:top+10,w:bw*.48-22,h:bh*.42-15,c:'#c5d3ad'});
-    buildings.push({x:left+10,y:top+bh*.52,w:bw*.44-15,h:bh*.48-22,c:'#d6a98f'});
-    buildings.push({x:left+bw*.49,y:top+bh*.49,w:bw*.51-22,h:bh*.51-22,c:'#b8c3d4'});
-  }
-  const keys = new Set();
-  addEventListener('keydown', e => { if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault(); keys.add(e.key.toLowerCase()); });
-  addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
-  addEventListener('keydown', e => { if(e.key.toLowerCase()==='e' && !e.repeat) interactQueued=true; });
-  document.querySelectorAll('.mobile button').forEach(button => {
-    const key=button.dataset.key.toLowerCase();
-    button.addEventListener('pointerdown', e => { e.preventDefault(); keys.add(key); button.setPointerCapture(e.pointerId); });
-    ['pointerup','pointercancel','lostpointercapture'].forEach(event => button.addEventListener(event, () => keys.delete(key)));
-  });
-  function drawCar(x,y,angle,color,scale=1) {
-    ctx.save(); ctx.translate(x,y); ctx.rotate(angle); ctx.scale(scale,scale);
-    ctx.fillStyle='#15231f'; ctx.fillRect(-17,-12,34,24);
-    ctx.fillStyle=color; ctx.beginPath(); ctx.roundRect(-20,-10,40,20,6); ctx.fill();
-    ctx.fillStyle='#bfe9ef'; ctx.beginPath(); ctx.roundRect(-8,-7,16,14,4); ctx.fill();
-    ctx.fillStyle='#fff4b5'; ctx.fillRect(15,-6,3,4); ctx.fillRect(15,2,3,4);
-    ctx.fillStyle='#34433b'; ctx.fillRect(-13,-13,8,3); ctx.fillRect(6,-13,8,3); ctx.fillRect(-13,10,8,3); ctx.fillRect(6,10,8,3);
-    ctx.restore();
-  }
-  function drawWorld(camX,camY) {
-    ctx.fillStyle='#759565'; ctx.fillRect(0,0,canvas.width,canvas.height);
-    ctx.save(); ctx.translate(-camX,-camY);
-    // Grass and small park trees
-    ctx.fillStyle='#83a873'; ctx.fillRect(0,0,W,H);
-    for(let i=0;i<80;i++) { const x=(i*197+83)%W, y=(i*293+37)%H; if(roadXs.some(rx=>Math.abs(rx-x)<100)||roadYs.some(ry=>Math.abs(ry-y)<100)) continue; ctx.fillStyle='#66895d'; ctx.beginPath(); ctx.arc(x,y,13,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#9ab981'; ctx.beginPath(); ctx.arc(x-4,y-5,9,0,Math.PI*2); ctx.fill(); }
-    // Streets, sidewalks, and lane marks
-    ctx.fillStyle='#c8c5ae'; roadXs.forEach(x=>ctx.fillRect(x-72,0,144,H)); roadYs.forEach(y=>ctx.fillRect(0,y-72,W,144));
-    ctx.fillStyle='#555d5b'; roadXs.forEach(x=>ctx.fillRect(x-60,0,120,H)); roadYs.forEach(y=>ctx.fillRect(0,y-60,W,120));
-    ctx.strokeStyle='#e6d991'; ctx.lineWidth=3; ctx.setLineDash([18,18]);
-    roadXs.forEach(x=>{ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();});
-    roadYs.forEach(y=>{ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}); ctx.setLineDash([]);
-    buildings.forEach(b=>{ctx.fillStyle='#0002';ctx.fillRect(b.x+5,b.y+7,b.w,b.h);ctx.fillStyle=b.c;ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle='#ffffff55';ctx.fillRect(b.x+8,b.y+8,b.w-16,8);ctx.fillStyle='#91b9a1'; for(let yy=b.y+28;yy<b.y+b.h-12;yy+=28) for(let xx=b.x+14;xx<b.x+b.w-10;xx+=30) ctx.fillRect(xx,yy,12,10);});
-    // Collection spots
-    pickups.forEach(p=>{ctx.beginPath();ctx.fillStyle='#ffd54d33';ctx.arc(p.x,p.y,36,0,Math.PI*2);ctx.fill();drawCar(p.x,p.y,0,cars[p.id].color,.82);ctx.fillStyle='#fff3a6';ctx.font='bold 15px Arial';ctx.textAlign='center';ctx.fillText('GET',p.x,p.y-28);});
-    houses.forEach(h=>{ctx.fillStyle='#0003';ctx.fillRect(h.x-27,h.y-17,58,48);ctx.fillStyle=h.color;ctx.fillRect(h.x-30,h.y-22,58,48);ctx.fillStyle='#8c5b4d';ctx.beginPath();ctx.moveTo(h.x-36,h.y-20);ctx.lineTo(h.x,h.y-48);ctx.lineTo(h.x+36,h.y-20);ctx.closePath();ctx.fill();ctx.fillStyle='#fff1c9';ctx.fillRect(h.x-6,h.y+1,15,25);ctx.fillStyle=h.owned?'#76e0a7':'#fff4ad';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillText(h.owned?'HOME':'$'+h.price,h.x,h.y-55);});
-    ctx.fillStyle='#e9dfc2';ctx.fillRect(bank.x-34,bank.y-22,68,44);ctx.fillStyle='#496c8a';ctx.beginPath();ctx.moveTo(bank.x-40,bank.y-22);ctx.lineTo(bank.x,bank.y-48);ctx.lineTo(bank.x+40,bank.y-22);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(bank.x-23,bank.y-15,7,25);ctx.fillRect(bank.x-4,bank.y-15,7,25);ctx.fillRect(bank.x+15,bank.y-15,7,25);ctx.fillStyle='#ffe17a';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillText('BANK',bank.x,bank.y-55);
-    drawCar(player.x,player.y,player.angle,cars[selected].color,1.05);
-    const nearby=houses.find(h=>Math.hypot(player.x-h.x,player.y-h.y)<72);
-    const nearBank=Math.hypot(player.x-bank.x,player.y-bank.y)<82;
-    let label='';
-    if(nearBank) label=bankBalance>0?'Press E: Withdraw $'+bankBalance.toLocaleString():'Bank: car money is deposited here';
-    else if(nearby) label=nearby.owned?(currentHome===nearby.name?'Your home':'Press E: Move in'):'Press E: Buy '+nearby.name+' ($'+nearby.price+')';
-    if(label){ctx.font='bold 14px Arial';const width=ctx.measureText(label).width+20;ctx.fillStyle='#10231ee8';ctx.fillRect(canvas.width/2-width/2,canvas.height-58,width,34);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(label,canvas.width/2,canvas.height-36);}
-    ctx.restore();
-  }
-  function draw() {
-    const camX=Math.max(0,Math.min(W-canvas.width,player.x-canvas.width/2));
-    const camY=Math.max(0,Math.min(H-canvas.height,player.y-canvas.height/2));
-    drawWorld(camX,camY);
-  }
-  function update() {
-    const forward=keys.has('arrowup')||keys.has('w'), reverse=keys.has('arrowdown')||keys.has('s');
-    const left=keys.has('arrowleft')||keys.has('a'), right=keys.has('arrowright')||keys.has('d');
-    const max=cars[selected].speed;
-    if(forward) player.velocity=Math.min(max,player.velocity+.13);
-    if(reverse) player.velocity=Math.max(-max*.55,player.velocity-.11);
-    if(!forward&&!reverse) player.velocity*=.965;
-    if(Math.abs(player.velocity)>.12) player.angle+=(left?-1:0)+(right?1:0) ? ((left?-1:0)+(right?1:0))*.045*Math.sign(player.velocity) : 0;
-    player.x=Math.max(24,Math.min(W-24,player.x+Math.cos(player.angle)*player.velocity));
-    player.y=Math.max(24,Math.min(H-24,player.y+Math.sin(player.angle)*player.velocity));
-    pickups.slice().forEach(p=>{if(Math.hypot(player.x-p.x,player.y-p.y)<42){unlocked.push(p.id);pickups.splice(pickups.indexOf(p),1);bankBalance+=1000;status.textContent='You collected the '+cars[p.id].name+'. $1,000 was deposited in the bank.';renderGarage();}});
-    if(interactQueued){interactQueued=false;const atBank=Math.hypot(player.x-bank.x,player.y-bank.y)<82;const h=houses.find(item=>Math.hypot(player.x-item.x,player.y-item.y)<72);if(atBank){if(bankBalance>0){money+=bankBalance;status.textContent='You withdrew $'+bankBalance.toLocaleString()+' from the bank.';bankBalance=0;}else{status.textContent='Your bank account is empty. Collect a car to deposit money.';}}else if(!h){status.textContent='Drive close to the bank or a house first.';}else if(!h.owned){if(money>=h.price){money-=h.price;h.owned=true;currentHome=h.name;status.textContent='You bought '+h.name+' and moved in!';}else{status.textContent='You need $'+(h.price-money)+' more to buy '+h.name+'. Withdraw money at the bank.';}}else{currentHome=h.name;status.textContent='You moved into '+h.name+'. Welcome home!';}renderGarage();}
-    draw(); requestAnimationFrame(update);
-  }
-  function renderGarage() {
-    carsBox.replaceChildren();
-    unlocked.forEach(id=>{const b=document.createElement('button');b.textContent=cars[id].name;b.className=id===selected?'active':'';b.onclick=()=>{selected=id;status.textContent='Driving the '+cars[id].name+'.';renderGarage();};carsBox.appendChild(b);});
-    counter.textContent='Cars collected: '+unlocked.length;
-    wallet.textContent='Cash: $'+money.toLocaleString()+' · Bank: $'+bankBalance.toLocaleString();
-    homeState.textContent='Home: '+(currentHome||'None');
-    if(!pickups.length) status.textContent='You found every car in town. Take your collection for a drive!';
-  }
-  renderGarage(); update();
+(()=>{
+const canvas=document.getElementById('game'),gl=canvas.getContext('webgl',{antialias:true});
+const carCount=document.getElementById('carCount'),wallet=document.getElementById('wallet'),homeState=document.getElementById('homeState'),carsBox=document.getElementById('cars'),status=document.getElementById('status');
+if(!gl){status.textContent='This browser does not support WebGL.';return;}
+const vs=`attribute vec3 aPosition;attribute float aShade;uniform mat4 uMvp;varying float vShade;void main(){gl_Position=uMvp*vec4(aPosition,1.0);vShade=aShade;}`;
+const fs=`precision mediump float;uniform vec3 uColor;varying float vShade;void main(){gl_FragColor=vec4(uColor*vShade,1.0);}`;
+function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
+const program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));gl.useProgram(program);
+const faces=[[-.5,-.5,.5,.5,-.5,.5,.5,.5,.5,-.5,-.5,.5,.5,.5,.5,-.5,.5,.5], [.5,-.5,-.5,-.5,-.5,-.5,-.5,.5,-.5,.5,-.5,-.5,-.5,.5,-.5,.5,.5,-.5],[-.5,-.5,-.5,-.5,-.5,.5,-.5,.5,.5,-.5,-.5,-.5,-.5,.5,.5,-.5,.5,-.5],[.5,-.5,.5,.5,-.5,-.5,.5,.5,-.5,.5,-.5,.5,.5,.5,-.5,.5,.5,.5],[-.5,.5,.5,.5,.5,.5,.5,.5,-.5,-.5,.5,.5,.5,.5,-.5,-.5,.5,-.5],[-.5,-.5,-.5,.5,-.5,-.5,.5,-.5,.5,-.5,-.5,-.5,.5,-.5,.5,-.5,-.5,.5]];
+const points=[],shades=[];faces.forEach((f,i)=>{for(let j=0;j<f.length;j+=3){points.push(f[j],f[j+1],f[j+2]);shades.push([.73,.73,.82,.82,1,.56][i]);}});
+const vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(points),gl.STATIC_DRAW);const pos=gl.getAttribLocation(program,'aPosition');gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,0,0);
+const cbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,cbo);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(shades),gl.STATIC_DRAW);const shade=gl.getAttribLocation(program,'aShade');gl.enableVertexAttribArray(shade);gl.vertexAttribPointer(shade,1,gl.FLOAT,false,0,0);
+const uMvp=gl.getUniformLocation(program,'uMvp'),uColor=gl.getUniformLocation(program,'uColor');
+function normalize(a){const n=Math.hypot(...a)||1;return a.map(x=>x/n)}function cross(a,b){return[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
+function perspective(fovy,aspect,near,far){const f=1/Math.tan(fovy/2),nf=1/(near-far);return new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,(far+near)*nf,-1,0,0,2*far*near*nf,0]);}
+function lookAt(eye,center,up){const z=normalize([eye[0]-center[0],eye[1]-center[1],eye[2]-center[2]]),x=normalize(cross(up,z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1]);}
+function mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o;}
+function model(x,y,z,sx,sy,sz,rot=0){const c=Math.cos(rot),s=Math.sin(rot);return new Float32Array([c*sx,0,-s*sx,0,0,sy,0,0,s*sz,0,c*sz,0,x,y,z,1]);}
+let view,proj;
+function box(x,y,z,sx,sy,sz,color,rot=0){const mvp=mul(proj,mul(view,model(x,y,z,sx,sy,sz,rot)));gl.uniformMatrix4fv(uMvp,false,mvp);gl.uniform3fv(uColor,color);gl.drawArrays(gl.TRIANGLES,0,36);}
+const roads=[-400,-200,0,200,400];
+const models=[{name:'Green starter',color:[.12,.72,.42],speed:27},{name:'Sunshine coupe',color:[1,.72,.16],speed:30},{name:'Sky blue',color:[.18,.53,.92],speed:32},{name:'Cherry red',color:[.89,.2,.21],speed:34},{name:'Purple comet',color:[.62,.3,.85],speed:37}];
+const player={x:0,z:0,yaw:0,speed:0};let unlocked=[0],selected=0,money=0,bankBalance=0,currentHome=null,interactQueued=false;
+const bank={x:95,z:-95};
+const houses=[{x:95,z:-300,name:'Maple Cottage',price:650,color:[.87,.65,.4],owned:false},{x:-300,z:95,name:'Riverside Home',price:1250,color:[.55,.75,.63],owned:false},{x:300,z:300,name:'Hilltop House',price:1950,color:[.74,.48,.38],owned:false}];
+const pickups=[{x:200,z:0,id:1},{x:-200,z:-200,id:2},{x:200,z:200,id:3},{x:-400,z:400,id:4}];
+const buildings=[];let seed=8;function rand(){seed=(seed*9301+49297)%233280;return seed/233280;}
+for(let ix=0;ix<4;ix++)for(let iz=0;iz<4;iz++){const cx=-300+ix*200,cz=-300+iz*200;for(let k=0;k<2;k++){const x=cx+(k?42:-42),z=cz+(k?-38:38);if(houses.some(h=>Math.hypot(h.x-x,h.z-z)<68)||Math.hypot(bank.x-x,bank.z-z)<70)continue;buildings.push({x,z,w:24+rand()*16,h:14+rand()*35,d:24+rand()*17,c:[.42+rand()*.3,.45+rand()*.28,.4+rand()*.25]});}}
+function car3d(x,z,yaw,color,scale=1){box(x,.72,z,3.1*scale,.8*scale,5*scale,color,yaw);box(x,.7,z-2.15*scale,2.7*scale,.15*scale,.18*scale,[1,.95,.63],yaw);box(x,.7,z+2.15*scale,2.7*scale,.15*scale,.18*scale,[.85,.15,.12],yaw);box(x,1.38*scale,z-.25*scale,2.25*scale,.62*scale,2.7*scale,[.68,.84,.89],yaw);[-1,1].forEach(side=>[-1,1].forEach(end=>box(x+side*1.55*scale,.45*scale,z+end*1.55*scale,.35*scale,.8*scale,.75*scale,[.08,.1,.1],yaw)));}
+function drawHouse(h){box(h.x,.18,h.z,20,.25,17,[.27,.32,.25]);box(h.x,3.6,h.z,15,7,13,h.color);box(h.x,7.5,h.z,17,1.2,15,[.42,.2,.16]);box(h.x,2,h.z+6.65,2.5,4,0.25,[.3,.2,.14]);box(h.x-4,4.1,h.z+6.7,2.7,2.4,.25,[.45,.76,.88]);}
+function drawBank(){box(bank.x,.15,bank.z,25,.2,19,[.23,.3,.24]);box(bank.x,4,bank.z,19,8,14,[.79,.78,.66]);box(bank.x,8.3,bank.z,23,1,17,[.25,.4,.52]);for(let dx of [-6,0,6])box(bank.x+dx,3.7,bank.z+7.2,1.2,6.4,1.1,[.91,.9,.78]);}
+function renderWorld(){gl.clearColor(.48,.75,.9,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.viewport(0,0,canvas.width,canvas.height);proj=perspective(Math.PI/3,canvas.width/canvas.height,.1,1800);const dx=Math.sin(player.yaw),dz=Math.cos(player.yaw);const eye=[player.x-dx*15,11,player.z-dz*15];view=lookAt(eye,[player.x+dx*3,1.1,player.z+dz*3],[0,1,0]);
+box(0,-.32,0,1100,.5,1100,[.31,.49,.29]);
+for(const r of roads){box(0,.01,r,1000,.12,23,[.22,.24,.24]);box(r,.012,0,23,.12,1000,[.22,.24,.24]);box(0,.075,r-13,1000,.09,3,[.48,.48,.42]);box(0,.075,r+13,1000,.09,3,[.48,.48,.42]);box(r-13,.075,0,3,.09,1000,[.48,.48,.42]);box(r+13,.075,0,3,.09,1000,[.48,.48,.42]);for(let p=-480;p<=480;p+=48){box(p,.09,r,17,.035,.32,[.93,.79,.35]);box(r,.09,p,.32,.035,17,[.93,.79,.35]);}}
+for(const b of buildings){box(b.x,.15+b.h/2,b.z,b.w,b.h,b.d,b.c);box(b.x,b.h+.25,b.z,b.w+1,.5,b.d+1,[b.c[0]*.72,b.c[1]*.72,b.c[2]*.72]);}
+for(const h of houses)drawHouse(h);drawBank();
+for(const p of pickups){const bob=1.4+Math.sin(performance.now()/300+p.x)*.25;box(p.x,bob,p.z,4,.18,4,[1,.85,.2]);car3d(p.x,p.z,0,models[p.id].color,.7);box(p.x,3.4,p.z,.25,4,.25,[1,.85,.2]);}
+car3d(player.x,player.z,player.yaw,models[selected].color,1.05);
+}
+function dist(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
+function renderGarage(){carsBox.replaceChildren();unlocked.forEach(id=>{const b=document.createElement('button');b.textContent=models[id].name;b.className=id===selected?'active':'';b.onclick=()=>{selected=id;status.textContent='Driving the '+models[id].name+'.';renderGarage();};carsBox.appendChild(b);});carCount.textContent='Cars: '+unlocked.length;wallet.textContent='Cash: $'+money.toLocaleString()+' · Bank: $'+bankBalance.toLocaleString();homeState.textContent='Home: '+(currentHome||'None');}
+const keys=new Set();addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys.add(k);if(k==='e'&&!e.repeat)interactQueued=true;});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));document.querySelectorAll('.mobile button').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(k);b.setPointerCapture(e.pointerId);});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys.delete(k)));});
+function interact(){const atBank=dist(player,bank)<28;const house=houses.find(h=>dist(player,h)<27);if(atBank){if(bankBalance){const amount=bankBalance;money+=amount;bankBalance=0;status.textContent='Withdrew $'+amount.toLocaleString()+' from the bank.';}else status.textContent='Your bank account is empty. Collect a car to deposit money.';}else if(house){if(!house.owned){if(money>=house.price){money-=house.price;house.owned=true;currentHome=house.name;status.textContent='You bought '+house.name+' and moved in!';}else status.textContent='You need $'+(house.price-money)+' more. Collect cars, then withdraw at the bank.';}else{currentHome=house.name;status.textContent='You moved into '+house.name+'. Welcome home!';}}else status.textContent='Drive close to the bank or a house first.';renderGarage();}
+let last=performance.now();function frame(now){const dt=Math.min(.04,(now-last)/1000);last=now;const up=keys.has('w')||keys.has('arrowup'),down=keys.has('s')||keys.has('arrowdown'),left=keys.has('a')||keys.has('arrowleft'),right=keys.has('d')||keys.has('arrowright');const max=models[selected].speed;if(up)player.speed=Math.min(max,player.speed+34*dt);if(down)player.speed=Math.max(-max*.42,player.speed-25*dt);if(!up&&!down)player.speed*=Math.pow(.93,dt*60);if(Math.abs(player.speed)>.5)player.yaw+=((left?-1:0)+(right?1:0))*1.8*dt*Math.sign(player.speed);player.x+=Math.sin(player.yaw)*player.speed*dt;player.z+=Math.cos(player.yaw)*player.speed*dt;
+for(let i=pickups.length-1;i>=0;i--)if(dist(player,pickups[i])<11){const p=pickups.splice(i,1)[0];bankBalance+=1000;if(!unlocked.includes(p.id))unlocked.push(p.id);status.textContent='Collected '+models[p.id].name+'. $1,000 was deposited at the bank.';renderGarage();}
+if(interactQueued){interactQueued=false;interact();}renderWorld();requestAnimationFrame(frame);}renderGarage();requestAnimationFrame(frame);
 })();
 </script>
 </body>
 </html>
-
-
