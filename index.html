@@ -59,7 +59,7 @@ for(const r of roads)for(let p=-400;p<=400;p+=200){drawStreetlight(p,r-19);drawS
 for(const b of buildings)drawBuilding(b);
 for(const h of houses){drawHouse(h);if(housePricesHidden){const label=labelNodes.get('house-'+h.name);if(label)label.style.display='none';}else placeLabel('house-'+h.name,(h.owned?(currentHome===h.name?'HOME · ':'OWNED · ')+'$'+h.price:'$'+h.price),h.x,11,h.z);}drawBank();placeLabel('bank','BANK',bank.x,11,bank.z);
 for(const p of pickups){const bob=1.7+Math.sin(performance.now()/300+p.x)*.25;box(p.x,bob,p.z,5.5,.22,5.5,[1,.85,.2]);car3d(p.x,p.z,0,models[p.id].color,1.15);box(p.x,4.2,p.z,.3,5.5,.3,[1,.85,.2]);}
-drawArrowUnderPerson(streetPerson.x,streetPerson.z);drawPerson(streetPerson.x,streetPerson.z,streetPerson.yaw);car3d(player.x,player.z,player.yaw,models[selected].color,1.05);if(onFoot)drawPerson(person.x,person.z,person.yaw);
+if(housePricesHidden){drawArrowUnderPerson(streetPerson.x,streetPerson.z);drawPerson(streetPerson.x,streetPerson.z,streetPerson.yaw);}car3d(player.x,player.z,player.yaw,models[selected].color,1.05);if(onFoot)drawPerson(person.x,person.z,person.yaw);
 }
 function dist(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
 let statusTimeout;function showTemporaryStatus(message,duration=5000){clearTimeout(statusTimeout);status.textContent=message;statusTimeout=setTimeout(()=>{if(status.textContent===message)status.textContent='';},duration);}
